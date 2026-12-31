@@ -1,5 +1,6 @@
 const Connection = require("../model/connection");
 const User = require("../model/user");
+const { PUBLIC_USER_FIELDS } = require("../utils/userFields");
 
 const feedController = async (req, res) => {
   try {
@@ -21,7 +22,10 @@ const feedController = async (req, res) => {
       _id: {
         $nin: [...hideUsers],
       },
-    }).skip(skip).limit(limit);
+    })
+      .select(PUBLIC_USER_FIELDS)
+      .skip(skip)
+      .limit(limit);
     const totalUsers = await User.countDocuments({
         _id: { $nin: [...hideUsers] },
       });

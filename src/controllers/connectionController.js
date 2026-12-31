@@ -1,16 +1,7 @@
 const { connection } = require("mongoose");
 const Connection = require("../model/connection");
 const User = require("../model/user");
-
-const GET_FIELDS = [
-  "firstName",
-  "lastName",
-  "age",
-  "bio",
-  "skills",
-  "gender",
-  "photoUrl",
-];
+const { PUBLIC_USER_FIELDS } = require("../utils/userFields");
 
 const sendConnectionController = async (req, res) => {
   try {
@@ -143,8 +134,8 @@ const allPendingConnectionsController = async (req, res) => {
         { fromUserId: toUserId, status: "INTERESTED" },
       ],
     })
-      .populate("fromUserId", GET_FIELDS)
-      .populate("toUserId", GET_FIELDS);
+      .populate("fromUserId", PUBLIC_USER_FIELDS)
+      .populate("toUserId", PUBLIC_USER_FIELDS);
 
     const formattedData = allPendingConnection.map((connection) => {
       const isSent =
@@ -187,11 +178,11 @@ const allAccpectConnectionController = async (req, res) => {
         { toUserId: toUserId, status: "ACCEPTED" },
         { fromUserId: toUserId, status: "ACCEPTED" },
       ],
-    }).populate("fromUserId", GET_FIELDS)
-      .populate("toUserId", GET_FIELDS);
+    }).populate("fromUserId", PUBLIC_USER_FIELDS)
+      .populate("toUserId", PUBLIC_USER_FIELDS);
 
     const connections=allAcceptConnection.map((connection)=>{
-      const isSender=connection.fromUserId.toString()===toUserId.toString();
+      const isSender=connection.fromUserId?._id.toString()===toUserId.toString();
        return ({
          user:isSender? connection.toUserId : connection.fromUserId,
          connectionId:connection._id,
@@ -208,7 +199,7 @@ const allAccpectConnectionController = async (req, res) => {
       },
     });
   } catch (error) {
-    res.send(400).json({
+    res.status(400).json({
       data: {
         code: 400,
         success: false,
